@@ -52,55 +52,100 @@ export default function NewPost() {
 
   return (
     <div className="card form-card">
-      <h2>New post</h2>
+      <h2>Report an item</h2>
+      <p className="form-subtitle">Share clear details so the item can be matched or verified quickly.</p>
       {error && <p className="error">{error}</p>}
       <form onSubmit={handleSubmit}>
         <div className="radio-row">
-          <label><input type="radio" checked={type === 'LOST'} onChange={() => setType('LOST')} /> Lost item</label>
-          <label><input type="radio" checked={type === 'FOUND'} onChange={() => setType('FOUND')} /> Found item</label>
+          <label className={`type-option ${type === 'LOST' ? 'selected-lost' : ''}`}>
+            <input type="radio" checked={type === 'LOST'} onChange={() => setType('LOST')} />
+            Lost item
+          </label>
+          <label className={`type-option ${type === 'FOUND' ? 'selected-found' : ''}`}>
+            <input type="radio" checked={type === 'FOUND'} onChange={() => setType('FOUND')} />
+            Found item
+          </label>
         </div>
 
-        <label>Category
-          <select value={form.category} onChange={(e) => update('category', e.target.value)}>
-            {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
+        <div className="form-grid-2">
+          <label>
+            Category
+            <select value={form.category} onChange={(e) => update('category', e.target.value)}>
+              {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </label>
+
+          <label>
+            {type === 'LOST' ? 'Date lost' : 'Date found'}
+            <input type="date" required value={form.dateEvent} onChange={(e) => update('dateEvent', e.target.value)} />
+          </label>
+        </div>
+
+        <label>
+          Title
+          <input
+            required
+            placeholder="e.g. Blue steel water bottle"
+            value={form.title}
+            onChange={(e) => update('title', e.target.value)}
+          />
         </label>
 
-        <label>Title
-          <input required value={form.title} onChange={(e) => update('title', e.target.value)} />
+        <label>
+          Description
+          <textarea
+            required
+            rows={3}
+            placeholder="Color, brand, or visible details (keep secret verification details below for Found items)"
+            value={form.description}
+            onChange={(e) => update('description', e.target.value)}
+          />
         </label>
 
-        <label>Description
-          <textarea required rows={3} value={form.description}
-            onChange={(e) => update('description', e.target.value)} />
+        <label>
+          Location
+          <input
+            required
+            placeholder="e.g. CS building canteen, Central Library"
+            value={form.locationText}
+            onChange={(e) => update('locationText', e.target.value)}
+          />
         </label>
 
-        <label>{type === 'LOST' ? 'Date lost' : 'Date found'}
-          <input type="date" required value={form.dateEvent} onChange={(e) => update('dateEvent', e.target.value)} />
-        </label>
-
-        <label>Location
-          <input required value={form.locationText} onChange={(e) => update('locationText', e.target.value)} />
-        </label>
-
-        <label>Photos (up to 5)
+        <label>
+          Photos (up to 5)
           <input type="file" accept="image/*" multiple onChange={(e) => setFiles([...e.target.files])} />
+          {files.length > 0 && (
+            <span className="muted" style={{ fontSize: 12 }}>{files.length} photo(s) selected</span>
+          )}
         </label>
 
         {type === 'FOUND' && (
           <div className="verification-box">
             <h4>Hidden verification question</h4>
-            <p className="muted">
-              Only you will see the answer. Whoever claims this item must answer it correctly before you
-              hand it over or open chat with them.
+            <p className="muted" style={{ marginTop: 0 }}>
+              Only you see the secret answer. Claimants must answer this before chat unlocks.
             </p>
-            <label>Question to ask the claimant
-              <input required placeholder='e.g. "What is written on the inside flap?"'
-                value={form.questionText} onChange={(e) => update('questionText', e.target.value)} />
-            </label>
-            <label>Secret answer (never shown publicly)
-              <input required value={form.secretAnswer} onChange={(e) => update('secretAnswer', e.target.value)} />
-            </label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <label>
+                Question to ask the claimant
+                <input
+                  required
+                  placeholder='e.g. "What is written on the inside flap?"'
+                  value={form.questionText}
+                  onChange={(e) => update('questionText', e.target.value)}
+                />
+              </label>
+              <label>
+                Secret answer (never shown publicly)
+                <input
+                  required
+                  placeholder="e.g. a cat sticker"
+                  value={form.secretAnswer}
+                  onChange={(e) => update('secretAnswer', e.target.value)}
+                />
+              </label>
+            </div>
           </div>
         )}
 

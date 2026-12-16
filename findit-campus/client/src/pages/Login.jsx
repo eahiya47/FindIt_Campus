@@ -25,20 +25,35 @@ export default function Login() {
 
   return (
     <div className="card form-card">
-      <h2>Log in</h2>
+      <h2>Welcome back</h2>
+      <p className="form-subtitle">Log in to post items, verify claims, and chat with students.</p>
       {error && <p className="error">{error}</p>}
       <form onSubmit={handleSubmit}>
-        <label>Email
-          <input type="email" required value={form.email}
-            onChange={(e) => setForm({ ...form, email: e.target.value })} />
+        <label>
+          Email
+          <input
+            type="email"
+            required
+            placeholder="you@campus.edu"
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+          />
         </label>
-        <label>Password
-          <input type="password" required value={form.password}
-            onChange={(e) => setForm({ ...form, password: e.target.value })} />
+        <label>
+          Password
+          <input
+            type="password"
+            required
+            placeholder="••••••••"
+            value={form.password}
+            onChange={(e) => setForm({ ...form, password: e.target.value })}
+          />
         </label>
         <button type="submit" disabled={busy}>{busy ? 'Logging in...' : 'Log in'}</button>
       </form>
-      <p className="muted">No account? <Link to="/signup">Sign up</Link></p>
+      <p className="muted form-footer">
+        No account yet? <Link to="/signup">Create an account</Link>
+      </p>
     </div>
   );
 }

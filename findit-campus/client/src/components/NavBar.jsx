@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../api/client';
 
 const POLL_MS = 15000;
+
+function initials(name) {
+  if (!name) return '?';
+  const parts = name.trim().split(/\s+/);
+  return parts.slice(0, 2).map((p) => p[0]).join('').toUpperCase();
+}
 
 export default function NavBar() {
   const { user, logout } = useAuth();
@@ -65,36 +71,58 @@ export default function NavBar() {
   }
 
   const badgeCount = summary.pendingAsFinder + summary.unreadTotal;
+  const linkClass = ({ isActive }) => `nav-link${isActive ? ' active' : ''}`;
 
   return (
-    <nav className="navbar">
-      <Link to="/" className="brand">FindIt Campus</Link>
-      <div className="nav-links">
-        <Link to="/">Board</Link>
-        {user && <Link to="/new">+ New post</Link>}
-        {user && <Link to="/mine">My posts</Link>}
-        {user && (
-          <Link to="/inbox">
-            Inbox{badgeCount > 0 && <span className="nav-badge">{badgeCount}</span>}
-          </Link>
-        )}
-        {user && user.isAdmin && (
-          <Link to="/admin">
-            Admin{openReports > 0 && <span className="nav-badge">{openReports}</span>}
-          </Link>
-        )}
-        {user ? (
-          <>
-            <span className="muted">{user.name}</span>
-            <button onClick={handleLogout}>Log out</button>
-          </>
-        ) : (
-          <>
-            <Link to="/login">Log in</Link>
-            <Link to="/signup">Sign up</Link>
-          </>
-        )}
+    <header className="navbar">
+      <div className="navbar-inner">
+        <Link to="/" className="brand">
+          <span className="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+          </span>
+          <span>FindIt Campus</span>
+        </Link>
+
+        <nav className="nav-links" aria-label="Primary">
+          <NavLink to="/" end className={linkClass}>Board</NavLink>
+          {user && <NavLink to="/mine" className={linkClass}>My posts</NavLink>}
+          {user && (
+            <NavLink to="/inbox" className={linkClass}>
+              Inbox
+              {badgeCount > 0 && <span className="nav-badge">{badgeCount}</span>}
+            </NavLink>
+          )}
+          {user && user.isAdmin && (
+            <NavLink to="/admin" className={linkClass}>
+              Admin
+              {openReports > 0 && <span className="nav-badge">{openReports}</span>}
+            </NavLink>
+          )}
+          {user && <Link to="/new" className="nav-cta">+ New post</Link>}
+
+          <span className="nav-divider" aria-hidden="true" />
+
+          {user ? (
+            <>
+              <span className="user-pill" title={`Trust score: ${user.trustScore ?? 0}`}>
+                <span className="user-avatar">{initials(user.name)}</span>
+                <span>{user.name}</span>
+              </span>
+              <button type="button" className="btn-ghost" onClick={handleLogout}>
+                Log out
+              </button>
+            </>
+          ) : (
+            <>
+              <NavLink to="/login" className={linkClass}>Log in</NavLink>
+              <Link to="/signup" className="nav-cta">Sign up</Link>
+            </>
+          )}
+        </nav>
       </div>
-    </nav>
+    </header>
   );
 }

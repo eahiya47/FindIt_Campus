@@ -17,19 +17,16 @@ export default function PostDetail() {
   const [matchesLoading, setMatchesLoading] = useState(false);
   const [matchesError, setMatchesError] = useState('');
 
-  // claimant-side state
   const [myClaim, setMyClaim] = useState(null);
   const [maxAttempts, setMaxAttempts] = useState(null);
   const [answerText, setAnswerText] = useState('');
   const [claimBusy, setClaimBusy] = useState(false);
   const [claimError, setClaimError] = useState('');
 
-  // finder-side review state
   const [reviewData, setReviewData] = useState(null);
   const [reviewError, setReviewError] = useState('');
   const [reviewBusyId, setReviewBusyId] = useState(null);
 
-  // owner actions (delete / mark resolved)
   const [actionBusy, setActionBusy] = useState(false);
   const [actionError, setActionError] = useState('');
 
@@ -37,13 +34,6 @@ export default function PostDetail() {
     return api.getPost(id).then((data) => setPost(data.post)).catch((err) => setError(err.message));
   }, [id]);
 
-  // Reset every piece of per-post state when navigating between posts (e.g.
-  // clicking from one PostCard to another keeps this component mounted —
-  // React Router doesn't remount it just because the :id param changed).
-  // Previously only `post`/`error` were reset here, so claim status, review
-  // data, and in-flight form text from the PREVIOUS post could render for a
-  // moment (or, for an owner with pending claims on multiple posts, a stale
-  // claim id could end up behind a Confirm/Reject button for the wrong post).
   useEffect(() => {
     setPost(null);
     setError('');
@@ -168,30 +158,43 @@ export default function PostDetail() {
   }
 
   if (error) return <p className="error">{error}</p>;
-  if (!post) return <p className="muted">Loading...</p>;
+  if (!post) return <div className="card"><p className="muted" style={{ margin: 0 }}>Loading item details...</p></div>;
 
   const attemptsExhausted = Boolean(maxAttempts && myClaim && myClaim.attemptsUsed >= maxAttempts);
 
   return (
     <div>
+      <Link to="/" className="breadcrumb-back">&larr; Back to board</Link>
+
       <div className="card post-detail">
         {post.images.length > 0 && (
           <div className="post-gallery">
             {post.images.map((src) => <img key={src} src={src} alt={post.title} />)}
           </div>
         )}
-        <span className={`badge badge-${post.type.toLowerCase()}`}>{post.type}</span>
+
+        <div className="post-detail-header">
+          <span className={`badge badge-${post.type.toLowerCase()}`}>{post.type}</span>
+          <span className="category-chip">{post.category}</span>
+          <span className={`status-pill status-${post.status.toLowerCase()}`}>{post.status}</span>
+        </div>
+
         <h2>{post.title}</h2>
-        <p className="muted">
-          {post.category} · {new Date(post.dateEvent).toLocaleDateString()} · {post.locationText} · status: {post.status}
-        </p>
-        {post.owner && (
-          <p className="muted">
-            Posted by {post.owner.name}
-            {typeof post.owner.trustScore === 'number' && ` (trust: ${post.owner.trustScore})`}
-          </p>
-        )}
-        <p>{post.description}</p>
+
+        <div className="post-meta-bar">
+          <span><strong>Date:</strong> {new Date(post.dateEvent).toLocaleDateString()}</span>
+          <span><strong>Location:</strong> {post.locationText}</span>
+          {post.owner && (
+            <span>
+              <strong>Posted by:</strong> {post.owner.name}{' '}
+              {typeof post.owner.trustScore === 'number' && (
+                <span className="trust-badge">Trust {post.owner.trustScore}</span>
+              )}
+            </span>
+          )}
+        </div>
+
+        <p className="post-description">{post.description}</p>
 
         {user && !isOwner && (
           <ReportButton targetType="POST" targetId={post.id} label="Report this post" />
@@ -200,17 +203,19 @@ export default function PostDetail() {
         {post.type === 'FOUND' && post.verificationQuestion && !isOwner && (
           <div className="verification-box">
             <h4>Verification question</h4>
-            <p>"{post.verificationQuestion}"</p>
+            <p className="verification-question-text">"{post.verificationQuestion}"</p>
 
             {!user ? (
-              <p className="muted"><Link to="/login">Log in</Link> to claim this item.</p>
+              <p className="muted" style={{ margin: 0 }}>
+                <Link to="/login">Log in</Link> to answer and claim this item.
+              </p>
             ) : myClaim && myClaim.status === 'CONFIRMED' ? (
               <div>
                 <p className="claim-status claim-confirmed">Confirmed — this item is yours!</p>
-                <Link to={`/chat/${myClaim.id}`}>Open chat with the finder</Link>
+                <Link to={`/chat/${myClaim.id}`} className="btn">Open chat with the finder</Link>
               </div>
             ) : post.status !== 'OPEN' ? (
-              <p className="muted">This item has already been claimed by someone else.</p>
+              <p className="muted" style={{ margin: 0 }}>This item has already been claimed by someone else.</p>
             ) : (
               <>
                 {myClaim && (
@@ -228,12 +233,12 @@ export default function PostDetail() {
                 )}
                 {claimError && <p className="error">{claimError}</p>}
                 {attemptsExhausted ? (
-                  <p className="muted">You've used all your attempts for this item.</p>
+                  <p className="muted" style={{ margin: 0 }}>You've used all your attempts for this item.</p>
                 ) : (
                   <form onSubmit={handleSubmitClaim} className="claim-form">
                     <input
                       required
-                      placeholder="Your answer"
+                      placeholder="Type your answer to verify ownership..."
                       value={answerText}
                       onChange={(e) => setAnswerText(e.target.value)}
                     />
@@ -257,7 +262,7 @@ export default function PostDetail() {
             )}
             {post.status !== 'CLAIMED' && (
               <button onClick={handleDelete} className="danger" disabled={actionBusy}>
-                Delete
+                Delete post
               </button>
             )}
           </div>
@@ -269,19 +274,21 @@ export default function PostDetail() {
           <h3>Claims on this item</h3>
           {reviewData.question && (
             <p className="muted">
-              Question: "{reviewData.question}" — your answer: <strong>{reviewData.secretAnswer}</strong>
+              Question: "{reviewData.question}" — your secret answer: <strong>{reviewData.secretAnswer}</strong>
             </p>
           )}
           {reviewError && <p className="error">{reviewError}</p>}
           {reviewData.claims.length === 0 ? (
-            <p className="muted">No claims yet.</p>
+            <div className="card"><p className="muted" style={{ margin: 0 }}>No claims submitted yet.</p></div>
           ) : (
             <ul className="claims-list">
               {reviewData.claims.map((c) => (
                 <li key={c.id} className="claim-review-item">
-                  <div>
-                    <strong>{c.claimant.name}</strong>{' '}
-                    <span className={`status-pill status-${c.status.toLowerCase()}`}>{c.status}</span>{' '}
+                  <div className="claim-review-header">
+                    <div>
+                      <strong>{c.claimant.name}</strong>{' '}
+                      <span className={`status-pill status-${c.status.toLowerCase()}`}>{c.status}</span>
+                    </div>
                     <ReportButton targetType="USER" targetId={c.claimant.id} label="Report claimant" />
                   </div>
                   <ul>
@@ -302,7 +309,7 @@ export default function PostDetail() {
                     </div>
                   )}
                   {c.status === 'CONFIRMED' && c.hasConversation && (
-                    <Link to={`/chat/${c.id}`}>Open chat</Link>
+                    <Link to={`/chat/${c.id}`} className="btn small" style={{ marginTop: 8 }}>Open chat</Link>
                   )}
                 </li>
               ))}
@@ -315,13 +322,12 @@ export default function PostDetail() {
         <div className="matches-section">
           <h3>Possible matches</h3>
           <p className="muted">
-            Automatically suggested {post.type === 'LOST' ? 'found' : 'lost'} posts, ranked by how closely they
-            match this one (category, date, location and description).
+            Automatically suggested {post.type === 'LOST' ? 'found' : 'lost'} posts ranked by category, date, location, and description.
           </p>
           {matchesLoading && <p className="muted">Looking for matches...</p>}
           {matchesError && <p className="error">{matchesError}</p>}
           {!matchesLoading && !matchesError && matches.length === 0 && (
-            <p className="muted">No likely matches yet — check back later.</p>
+            <div className="card"><p className="muted" style={{ margin: 0 }}>No likely matches yet — check back later.</p></div>
           )}
           {matches.length > 0 && (
             <div className="post-grid">

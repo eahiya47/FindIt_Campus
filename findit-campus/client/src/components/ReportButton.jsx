@@ -29,7 +29,7 @@ export default function ReportButton({ targetType, targetId, label = 'Report' })
   if (!open) {
     return (
       <button type="button" className="link-button report-trigger" onClick={() => setOpen(true)}>
-        {label}
+        ⚑ {label}
       </button>
     );
   }
@@ -46,7 +46,7 @@ export default function ReportButton({ targetType, targetId, label = 'Report' })
       />
       <div className="report-form-actions">
         <button type="submit" disabled={busy}>{busy ? 'Sending...' : 'Submit report'}</button>
-        <button type="button" className="link-button" onClick={() => setOpen(false)}>Cancel</button>
+        <button type="button" className="secondary" onClick={() => setOpen(false)}>Cancel</button>
       </div>
     </form>
   );

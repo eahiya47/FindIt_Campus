@@ -50,7 +50,9 @@ export default function Admin() {
 
   return (
     <div>
-      <h2>Admin dashboard</h2>
+      <div className="page-header">
+        <h2>Admin dashboard</h2>
+      </div>
       {error && <p className="error">{error}</p>}
 
       {stats && (
@@ -64,23 +66,30 @@ export default function Admin() {
         </div>
       )}
 
-      <h3>Reports</h3>
+      <h3 className="section-title">Moderation queue</h3>
       {reports.length === 0 ? (
-        <p className="muted">No reports have been filed.</p>
+        <div className="card"><p className="muted" style={{ margin: 0 }}>No reports have been filed.</p></div>
       ) : (
         <ul className="claims-list">
           {reports.map((r) => (
             <li key={r.id} className="claim-review-item">
-              <div>
-                <span className={`status-pill status-${r.status.toLowerCase()}`}>{r.status}</span>{' '}
-                <strong>{r.targetType}</strong>:{' '}
-                {r.targetType === 'POST' && !r.target.deleted ? (
-                  <Link to={`/posts/${r.targetId}`}>{r.target.label}</Link>
-                ) : (
-                  <span>{r.target.label}</span>
-                )}
+              <div className="claim-review-header">
+                <div>
+                  <span className={`status-pill status-${r.status.toLowerCase()}`}>{r.status}</span>{' '}
+                  <strong>{r.targetType}</strong>:{' '}
+                  {r.targetType === 'POST' && !r.target.deleted ? (
+                    <Link to={`/posts/${r.targetId}`}>{r.target.label}</Link>
+                  ) : (
+                    <span>{r.target.label}</span>
+                  )}
+                </div>
+                <span className="muted" style={{ fontSize: 12 }}>
+                  {new Date(r.createdAt).toLocaleDateString()}
+                </span>
               </div>
-              <p className="muted">Reported by {r.reporter.name} — "{r.reason}"</p>
+              <p className="muted" style={{ margin: '8px 0 0' }}>
+                Reported by <strong>{r.reporter.name}</strong> — "{r.reason}"
+              </p>
               {r.status === 'OPEN' && (
                 <div className="claim-actions">
                   <button onClick={() => handleResolve(r.id, 'RESOLVED')} disabled={busyId === r.id}>
@@ -89,7 +98,7 @@ export default function Admin() {
                   <button
                     onClick={() => handleResolve(r.id, 'DISMISSED')}
                     disabled={busyId === r.id}
-                    className="danger"
+                    className="secondary"
                   >
                     Dismiss
                   </button>

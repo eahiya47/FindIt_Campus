@@ -56,9 +56,6 @@ export default function Chat() {
     setError('');
     try {
       await api.sendMessage(claimId, toSend);
-      // Only clear the input once the send actually succeeds — clearing it
-      // up front meant a rejected message (profanity filter, a dropped
-      // request) silently discarded whatever the user had typed.
       setText('');
       const data = await api.listMessages(claimId);
       setMessages(data.messages);
@@ -71,15 +68,31 @@ export default function Chat() {
 
   return (
     <div className="card chat-card">
-      <button type="button" className="link-button" onClick={() => navigate(-1)}>&larr; Back</button>
-      <h2>Chat</h2>
-      {error && <p className="error">{error}</p>}
+      <div className="chat-header">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <button type="button" className="secondary small" onClick={() => navigate(-1)}>
+            &larr; Back
+          </button>
+          <h2>Handover chat</h2>
+        </div>
+        <span className="live-pill">
+          <span className="live-dot" />
+          Live
+        </span>
+      </div>
+
+      {error && <div style={{ padding: '12px 20px 0' }}><p className="error" style={{ margin: 0 }}>{error}</p></div>}
+
       {loading ? (
-        <p className="muted">Loading messages...</p>
+        <div className="chat-messages">
+          <p className="muted">Loading messages...</p>
+        </div>
       ) : (
         <div className="chat-messages">
           {messages.length === 0 && (
-            <p className="muted">No messages yet — say hello and arrange a handover.</p>
+            <p className="muted" style={{ textAlign: 'center', marginTop: 40 }}>
+              No messages yet — say hello and arrange a safe campus handover.
+            </p>
           )}
           {messages.map((m) => (
             <div key={m.id} className={`chat-bubble ${m.senderId === user.id ? 'mine' : ''}`}>
@@ -92,6 +105,7 @@ export default function Chat() {
           <div ref={bottomRef} />
         </div>
       )}
+
       <form onSubmit={handleSend} className="chat-form">
         <input
           value={text}

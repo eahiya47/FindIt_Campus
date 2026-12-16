@@ -11,46 +11,57 @@ export default function Inbox() {
   }, []);
 
   if (error) return <p className="error">{error}</p>;
-  if (!data) return <p className="muted">Loading...</p>;
+  if (!data) return <div className="card"><p className="muted" style={{ margin: 0 }}>Loading inbox...</p></div>;
 
   return (
     <div>
-      <h2>Inbox</h2>
+      <div className="page-header">
+        <h2>Inbox</h2>
+      </div>
 
-      <h3>Claims I've made</h3>
+      <h3 className="section-title">Claims I've made</h3>
       {data.asClaimant.length === 0 ? (
-        <p className="muted">You haven't claimed anything yet.</p>
+        <div className="card"><p className="muted" style={{ margin: 0 }}>You haven't claimed anything yet.</p></div>
       ) : (
-        <ul className="inbox-list">
+        <ul className="list-cards">
           {data.asClaimant.map((c) => (
-            <li key={c.id}>
-              <Link to={`/posts/${c.post.id}`}>{c.post.title}</Link>
-              <span className={`status-pill status-${c.status.toLowerCase()}`}>{c.status}</span>
-              {c.hasConversation && (
-                <Link to={`/chat/${c.id}`} className="chat-link">
-                  Chat{c.unread > 0 && <span className="unread-dot">{c.unread}</span>}
-                </Link>
-              )}
+            <li key={c.id} className="list-row-card">
+              <div className="list-row-main">
+                <Link to={`/posts/${c.post.id}`} className="list-row-title">{c.post.title}</Link>
+                <span className={`status-pill status-${c.status.toLowerCase()}`}>{c.status}</span>
+              </div>
+              <div className="list-row-actions">
+                {c.hasConversation && (
+                  <Link to={`/chat/${c.id}`} className="btn small">
+                    Chat{c.unread > 0 && <span className="unread-dot" style={{ marginLeft: 4 }}>{c.unread}</span>}
+                  </Link>
+                )}
+              </div>
             </li>
           ))}
         </ul>
       )}
 
-      <h3>Claims on my found items</h3>
+      <h3 className="section-title">Claims on my found items</h3>
       {data.asFinder.length === 0 ? (
-        <p className="muted">No one has claimed your found items yet.</p>
+        <div className="card"><p className="muted" style={{ margin: 0 }}>No one has claimed your found items yet.</p></div>
       ) : (
-        <ul className="inbox-list">
+        <ul className="list-cards">
           {data.asFinder.map((c) => (
-            <li key={c.id}>
-              <Link to={`/posts/${c.post.id}`}>{c.post.title}</Link>
-              <span className="muted">claimed by {c.claimant.name}</span>
-              <span className={`status-pill status-${c.status.toLowerCase()}`}>{c.status}</span>
-              {c.hasConversation && (
-                <Link to={`/chat/${c.id}`} className="chat-link">
-                  Chat{c.unread > 0 && <span className="unread-dot">{c.unread}</span>}
-                </Link>
-              )}
+            <li key={c.id} className="list-row-card">
+              <div className="list-row-main">
+                <Link to={`/posts/${c.post.id}`} className="list-row-title">{c.post.title}</Link>
+                <span className="muted">claimed by <strong>{c.claimant.name}</strong></span>
+                <span className={`status-pill status-${c.status.toLowerCase()}`}>{c.status}</span>
+              </div>
+              <div className="list-row-actions">
+                <Link to={`/posts/${c.post.id}`} className="btn small secondary">Review</Link>
+                {c.hasConversation && (
+                  <Link to={`/chat/${c.id}`} className="btn small">
+                    Chat{c.unread > 0 && <span className="unread-dot" style={{ marginLeft: 4 }}>{c.unread}</span>}
+                  </Link>
+                )}
+              </div>
             </li>
           ))}
         </ul>
